@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+<title>WAY4P</title>
+<style>
+:root {
+color-scheme: light dark;
+--ground: #F6F7F9;
+--card: #FFFFFF;
+--fill: #F3F4F6;
+--fill-press: #E7E9ED;
+--text: #111214;
+--quiet: #6B7078;
+--faint: #9AA0A8;
+--line: #ECEEF2;
+--key: #000000;
+--on-key: #FFFFFF;
+--green: #166534;
+--green-soft: rgba(21, 128, 61, .12);
+--amber: #92400e;
+--amber-soft: rgba(180, 83, 9, .12);
+--red: #b91c1c;
+--red-soft: rgba(185, 28, 28, .10);
+--sheet-shadow: 0 8px 28px rgb(0 0 0 / .14);
+}
+@media (prefers-color-scheme: dark) {
+:root {
+--ground: #101114;
+--card: #1B1D22;
+--fill: rgb(255 255 255 / .07);
+--fill-press: rgb(255 255 255 / .12);
+--text: #F4F5F7;
+--quiet: #B6BAC4;
+--faint: #7E8490;
+--line: rgb(255 255 255 / .08);
+--key: #F4F5F7;
+--on-key: #111214;
+--green: #4ade80;
+--green-soft: rgba(74, 222, 128, .14);
+--amber: #fbbf24;
+--amber-soft: rgba(251, 191, 36, .14);
+--red: #f87171;
+--red-soft: rgba(248, 113, 113, .14);
+--sheet-shadow: 0 8px 28px rgb(0 0 0 / .5);
+}
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+margin: 0;
+padding: 0;
+background: var(--ground);
+color: var(--text);
+font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+font-size: 15px;
+line-height: 1.45;
+font-variant-numeric: tabular-nums;
+word-break: keep-all;
+overflow-wrap: break-word;
+overflow-x: hidden;
+}
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+.glyph { width: 20px; height: 20px; flex-shrink: 0; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.app { max-width: 640px; margin: 0 auto; }
+#screen-loading {
+min-height: 80dvh;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 12px;
+padding: 24px;
+}
+.loading-name { font-size: 28px; font-weight: 800; letter-spacing: -.03em; }
+.loading-text { display: flex; align-items: center; gap: 8px; color: var(--quiet); font-size: 13.5px; }
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--quiet); animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+#screen-connect {
+max-width: 480px;
+margin: 0 auto;
+min-height: 100dvh;
+display: flex;
+flex-direction: column;
+gap: 14px;
+padding: calc(26px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+}
+.brand { padding: 4px 4px 2px; }
+.brand h1 { font-size: 32px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+.brand .tagline { margin-top: 8px; font-size: 16px; color: var(--quiet); line-height: 1.5; }
+.motion-stage {
+border-radius: 20px;
+overflow: hidden;
+background: #070c18;
+border: 1px solid rgba(148, 163, 184, .22);
+box-shadow: 0 14px 34px -18px rgba(0, 0, 0, .65), inset 0 0 0 1px rgba(34, 211, 238, .05);
+}
+.motion-stage svg { display: block; width: 100%; height: auto; }
+.motion-stage .m-label { font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 10px; font-weight: 600; fill: #c7d5ea; letter-spacing: -.01em; }
+.motion-stage .m-label.hub { font-weight: 800; fill: #9fe8f7; letter-spacing: .08em; }
+.motion-stage .m-chip { font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif; font-size: 10px; font-weight: 700; fill: #9fe8f7; opacity: 0; animation: w4pChip 5.6s linear infinite; }
+.motion-stage .m-chip.c2 { animation-delay: 1.8667s; }
+.motion-stage .m-chip.c3 { animation-delay: 3.7333s; }
+.motion-stage .m-ring { transform-box: view-box; transform-origin: 180px 60px; }
+.motion-stage .r1 { animation: w4pSpin 18s linear infinite; }
+.motion-stage .r2 { animation: w4pSpinR 12s linear infinite; }
+.motion-stage .r3 { animation: w4pSpin 8s linear infinite; }
+.motion-stage .m-dot { filter: drop-shadow(0 0 3px currentColor); }
+.motion-stage .m-core { transform-box: view-box; transform-origin: 180px 60px; animation: w4pBreathe 3s ease-in-out infinite; }
+.motion-stage .m-wire-a { stroke-dasharray: 2 7; animation: w4pDash 1.6s linear infinite; }
+.motion-stage .m-wire-b { stroke-dasharray: 2 7; animation: w4pDashR 1.6s linear infinite; }
+.motion-stage .m-pkt { opacity: .85; filter: drop-shadow(0 0 4px currentColor); }
+.motion-stage .pa { animation: w4pPktA 5.6s linear infinite; }
+.motion-stage .pb { animation: w4pPktB 5.6s linear infinite; }
+.motion-stage .pc { animation: w4pPktC 5.6s linear infinite; }
+.motion-stage .pd { animation: w4pPktD 5.6s linear infinite; }
+.motion-stage .m-halo { opacity: 0; transform-box: view-box; transform-origin: 45px 60px; }
+.motion-stage .halo-cyan { animation: w4pHaloCyan 5.6s ease-out infinite; }
+.motion-stage .halo-green { animation: w4pHaloGreen 5.6s ease-out infinite; }
+.motion-stage .halo-pc { transform-origin: 316px 57px; animation: w4pHaloPc 5.6s ease-out infinite; }
+@keyframes w4pSpin { to { transform: rotate(360deg); } }
+@keyframes w4pSpinR { to { transform: rotate(-360deg); } }
+@keyframes w4pBreathe { 0%, 100% { opacity: .8; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes w4pDash { to { stroke-dashoffset: -18; } }
+@keyframes w4pDashR { to { stroke-dashoffset: 18; } }
+@keyframes w4pChip { 0% { opacity: 0; } 2% { opacity: 1; } 30% { opacity: 1; } 33.3% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes w4pPktA { 0% { transform: translateX(0); opacity: 0; } 2% { opacity: 1; } 18% { opacity: 1; } 20% { transform: translateX(68px); opacity: 0; } 100% { transform: translateX(68px); opacity: 0; } }
+@keyframes w4pPktB { 0%, 20% { transform: translateX(0); opacity: 0; } 22% { opacity: 1; } 38% { opacity: 1; } 40% { transform: translateX(68px); opacity: 0; } 100% { transform: translateX(68px); opacity: 0; } }
+@keyframes w4pPktC { 0%, 40% { transform: translateX(0); opacity: 0; } 42% { opacity: 1; } 58% { opacity: 1; } 60% { transform: translateX(-68px); opacity: 0; } 100% { transform: translateX(-68px); opacity: 0; } }
+@keyframes w4pPktD { 0%, 60% { transform: translateX(0); opacity: 0; } 62% { opacity: 1; } 78% { opacity: 1; } 80% { transform: translateX(-68px); opacity: 0; } 100% { transform: translateX(-68px); opacity: 0; } }
+@keyframes w4pHaloCyan { 0%, 16% { opacity: 0; transform: scale(.94); } 20% { opacity: .95; transform: scale(1); } 30% { opacity: 0; transform: scale(1.08); } 100% { opacity: 0; } }
+@keyframes w4pHaloGreen { 0%, 76% { opacity: 0; transform: scale(.94); } 80% { opacity: .95; transform: scale(1); } 90% { opacity: 0; transform: scale(1.08); } 100% { opacity: 0; } }
+@keyframes w4pHaloPc { 0%, 36% { opacity: 0; transform: scale(.94); } 40% { opacity: .95; transform: scale(1); } 50% { opacity: 0; transform: scale(1.06); } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+.motion-stage * { animation: none !important; }
+.motion-stage .m-halo { opacity: 0 !important; }
+.motion-stage .m-chip.c1 { opacity: 1; }
+}
+.card { background: var(--card); border-radius: 20px; padding: 18px 16px; }
+.card h2 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 4px; }
+#screen-connect .card h2 { margin-bottom: 10px; }
+#lnk-signup { margin-top: 10px; }
+#lnk-manual { margin-top: 2px; }
+.field-label { display: block; font-size: 13px; font-weight: 600; color: var(--quiet); margin: 0 2px 6px; }
+.field {
+appearance: none;
+-webkit-appearance: none;
+width: 100%;
+min-height: 50px;
+padding: 0 14px;
+border: 0;
+border-radius: 12px;
+background: var(--fill);
+color: var(--text);
+font-size: 16px;
+outline: none;
+transition: box-shadow .12s ease-out;
+}
+.field::placeholder { color: var(--faint); font-size: 15px; }
+.field:focus { box-shadow: 0 0 0 2px var(--key); }
+#code { margin-bottom: 14px; letter-spacing: .08em; text-transform: uppercase; }
+.code-row { display: flex; gap: 8px; align-items: stretch; margin-bottom: 14px; }
+.code-row #code { flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
+.btn.qr-btn { flex: 0 0 auto; min-height: 50px; padding: 0 12px; border-radius: 12px; font-size: 14px; white-space: nowrap; }
+.qr-cam-wrap { position: fixed; inset: 0; z-index: 55; display: flex; align-items: flex-end; justify-content: center; background: rgb(0 0 0 / .55); }
+.qr-cam-sheet {
+width: 100%; max-width: 480px; background: var(--card); border-radius: 20px 20px 0 0;
+padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: var(--sheet-shadow);
+}
+.qr-cam-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.qr-cam-head strong { font-size: 15px; font-weight: 700; }
+.qr-cam-stage { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 52dvh; border-radius: 16px; background: #0b1220; overflow: hidden; }
+.qr-cam-stage video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.qr-cam-frame { position: absolute; left: 50%; top: 50%; width: 62%; aspect-ratio: 1 / 1; transform: translate(-50%, -50%); border: 2px solid #fff; border-radius: 14px; box-shadow: 0 0 0 999px rgb(0 0 0 / .35); pointer-events: none; }
+.qr-cam-msg { font-size: 13px; color: var(--quiet); line-height: 1.5; margin: 10px 2px; min-height: 20px; }
+#qr-cam-fallback { margin-top: 4px; }
+.btn {
+appearance: none;
+-webkit-appearance: none;
+border: 0;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+min-height: 48px;
+padding: 0 18px;
+border-radius: 12px;
+font-size: 15px;
+font-weight: 600;
+text-decoration: none;
+line-height: 1.2;
+transition: transform .12s ease-out, opacity .12s ease-out, background-color .12s ease-out;
+}
+.btn:active { transform: scale(.97); }
+.btn.primary { background: var(--key); color: var(--on-key); }
+.btn.fill { background: var(--fill); color: var(--text); }
+.btn.fill:active { background: var(--fill-press); }
+.btn.danger-solid { background: var(--red); color: #FFFFFF; }
+.btn.text { background: transparent; color: var(--quiet); }
+.btn.sm { min-height: 44px; padding: 0 13px; font-size: 13.5px; }
+.btn.block { width: 100%; }
+.btn[disabled] { opacity: .55; }
+.btn.busy .glyph { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.caption-link { display: inline-flex; align-items: center; gap: 3px; align-self: flex-start; min-height: 44px; padding: 0 2px; font-size: 13px; font-weight: 600; color: var(--quiet); text-decoration: none; }
+.caption-link .glyph { width: 16px; height: 16px; }
+.caption-link:active { opacity: .6; }
+.alert {
+display: flex;
+gap: 10px;
+align-items: flex-start;
+padding: 12px 14px;
+border-radius: 12px;
+background: var(--red-soft);
+margin-top: 12px;
+}
+.alert.warn { background: var(--amber-soft); }
+.alert .glyph { color: var(--red); margin-top: 1px; }
+.alert.warn .glyph { color: var(--amber); }
+.alert-body { min-width: 0; flex: 1; }
+.alert-title { font-size: 13.5px; font-weight: 700; }
+.alert-text { font-size: 13px; color: var(--text); line-height: 1.5; margin-top: 2px; overflow-wrap: anywhere; }
+.alert-detail { font-size: 12px; color: var(--quiet); margin-top: 4px; overflow-wrap: anywhere; }
+.alert-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.alert-actions .btn { background: var(--card); }
+#screen-app { padding: calc(8px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom)); }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 2px 10px; }
+.top-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.topbar h1 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.badge { display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+.badge.amber { background: var(--amber-soft); color: var(--amber); }
+.badge.ok { background: var(--green-soft); color: var(--green); }
+.badge.neutral { background: var(--fill); color: var(--quiet); }
+.status-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--quiet); background: var(--fill); padding: 6px 11px; border-radius: 999px; white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); display: inline-block; flex-shrink: 0; }
+.status-chip.ok .dot { background: var(--green); }
+.status-chip.warn .dot { background: var(--amber); }
+.status-chip.bad .dot { background: var(--red); }
+#reach-banner { margin: 0 0 12px; }
+#reach-banner .alert-text { color: var(--text); }
+.tabpanel { display: flex; flex-direction: column; gap: 12px; }
+.section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.count-wrap { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.count-big { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.count-unit { font-size: 13px; color: var(--quiet); }
+.slot-summary { margin-top: 3px; font-size: 13px; font-weight: 600; color: var(--quiet); }
+.caption { font-size: 12.5px; color: var(--quiet); }
+.section-head + .caption { margin-top: -6px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.card-head h2 { margin-bottom: 0; }
+.card-head + .caption { margin-top: 4px; }
+#device-list { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 620px) { #device-list { grid-template-columns: 1fr 1fr; } }
+.device-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 14px 16px; }
+.dev-main { min-width: 0; flex: 1 1 150px; }
+.dev-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dev-name { font-size: 16.5px; font-weight: 700; overflow-wrap: anywhere; }
+.status { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.status.on { color: var(--green); background: var(--green-soft); }
+.status.on .dot { background: var(--green); }
+.status.warn { color: var(--amber); background: var(--amber-soft); }
+.status.warn .dot { background: var(--amber); }
+.status.off { color: var(--quiet); background: var(--fill); }
+.dev-hint { margin-top: 5px; font-size: 12.5px; font-weight: 600; color: var(--amber); line-height: 1.45; overflow-wrap: anywhere; }
+.dev-meta { margin-top: 5px; font-size: 12.5px; color: var(--quiet); line-height: 1.45; overflow-wrap: anywhere; }
+.empty { background: var(--card); border-radius: 20px; padding: 22px 18px; text-align: center; }
+.card .empty { background: transparent; padding: 16px 8px 10px; }
+.empty p { font-size: 14.5px; font-weight: 600; }
+.row-btn {
+appearance: none;
+-webkit-appearance: none;
+border: 0;
+width: 100%;
+min-height: 56px;
+margin-top: 8px;
+padding: 10px 14px;
+border-radius: 12px;
+background: var(--fill);
+color: var(--text);
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+justify-content: center;
+gap: 2px;
+text-align: left;
+font-size: 15px;
+font-weight: 700;
+transition: transform .12s ease-out, background-color .12s ease-out;
+}
+.row-btn:active { transform: scale(.98); background: var(--fill-press); }
+.row-btn.danger { color: var(--red); }
+.row-btn[disabled] { opacity: .55; }
+.audit-list { list-style: none; margin: 0; padding: 0; }
+.audit-row { padding: 11px 0; border-top: 1px solid var(--line); }
+.audit-row:first-child { border-top: 0; padding-top: 4px; }
+.audit-row:last-child { padding-bottom: 0; }
+.audit-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.audit-action { font-weight: 700; font-size: 14.5px; min-width: 0; overflow-wrap: anywhere; }
+.log-state { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.log-state.ok { color: var(--green); background: var(--green-soft); }
+.log-state.bad { color: var(--red); background: var(--red-soft); }
+.log-state.wait { color: var(--amber); background: var(--amber-soft); }
+.log-state.neutral { color: var(--quiet); background: var(--fill); }
+.audit-meta { margin-top: 4px; font-size: 12.5px; color: var(--quiet); display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.audit-detail { margin-top: 4px; font-size: 12.5px; color: var(--quiet); overflow-wrap: anywhere; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.kv { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.kv-row { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; }
+.kv dt { font-size: 13px; color: var(--quiet); flex-shrink: 0; }
+.kv dd { font-size: 14px; font-weight: 600; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.kv + .row-btn { margin-top: 14px; }
+.tabbar {
+position: fixed;
+left: 0;
+right: 0;
+bottom: 0;
+z-index: 20;
+max-width: 640px;
+margin: 0 auto;
+display: flex;
+gap: 6px;
+padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+background: var(--card);
+box-shadow: 0 -6px 20px rgb(0 0 0 / .05);
+}
+.tab {
+appearance: none;
+-webkit-appearance: none;
+border: 0;
+flex: 1;
+min-width: 0;
+min-height: 52px;
+background: transparent;
+border-radius: 12px;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 3px;
+color: var(--quiet);
+font-size: 11.5px;
+font-weight: 600;
+transition: transform .12s ease-out, background-color .12s ease-out, color .12s ease-out;
+}
+.tab .glyph { width: 22px; height: 22px; }
+.tab:active { transform: scale(.96); }
+.tab.active { color: var(--text); background: var(--fill); }
+.trial-banner { background: var(--card); border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.trial-banner.expired { background: var(--amber-soft); }
+.trial-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.trial-title { font-size: 14px; font-weight: 700; line-height: 1.4; }
+.trial-time { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.trial-note { font-size: 12.5px; color: var(--quiet); line-height: 1.5; }
+.trial-meter { height: 6px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.trial-banner.expired .trial-meter { background: rgb(0 0 0 / .12); }
+.trial-meter > span { display: block; height: 100%; width: 100%; border-radius: 999px; background: var(--text); }
+.trial-banner.expired .trial-meter > span { background: var(--amber); }
+.sheet-wrap { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+.sheet-backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / .42); opacity: 0; transition: opacity .16s ease-out; }
+.sheet {
+position: relative;
+width: 100%;
+max-width: 480px;
+background: var(--card);
+border-radius: 20px 20px 0 0;
+padding: 22px 18px calc(18px + env(safe-area-inset-bottom));
+box-shadow: var(--sheet-shadow);
+opacity: 0;
+transform: translateY(16px);
+transition: transform .16s ease-out, opacity .16s ease-out;
+}
+.sheet-wrap.open .sheet-backdrop { opacity: 1; }
+.sheet-wrap.open .sheet { opacity: 1; transform: none; }
+.sheet h3 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+.sheet p { font-size: 14px; color: var(--quiet); line-height: 1.55; margin-bottom: 18px; white-space: pre-line; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.sheet-actions { display: flex; gap: 10px; }
+.sheet-actions .btn { flex: 1; }
+.toast {
+position: fixed;
+left: 50%;
+bottom: calc(84px + env(safe-area-inset-bottom));
+transform: translate(-50%, 8px);
+z-index: 60;
+max-width: calc(100vw - 40px);
+padding: 10px 16px;
+border-radius: 999px;
+background: var(--text);
+color: var(--ground);
+font-size: 13.5px;
+font-weight: 600;
+text-align: center;
+opacity: 0;
+pointer-events: none;
+box-shadow: 0 8px 28px rgb(0 0 0 / .18);
+transition: opacity .18s ease-out, transform .18s ease-out;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="glyph-devices" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="glyph-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></symbol>
+  <symbol id="glyph-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 14.5l5-5"/><path d="M8.2 11.2l-2 2a3.6 3.6 0 0 0 5.1 5.1l2-2"/><path d="M15.8 12.8l2-2a3.6 3.6 0 0 0-5.1-5.1l-2 2"/></symbol>
+  <symbol id="glyph-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="glyph-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.8-6.5L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="glyph-alert-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5"/><path d="M12 16.2h.01"/></symbol>
+</svg>
+
+<div class="app">
+
+  <section id="screen-loading" class="screen">
+    <div class="loading-name">WAY4P</div>
+    <div class="loading-text"><span class="pulse"></span>연결 상태 확인 중…</div>
+  </section>
+
+  <section id="screen-connect" class="screen" hidden>
+    <header class="brand">
+      <h1>WAY4P</h1>
+      <p class="tagline">내 피클이 어디든 갈 수 있게</p>
+    </header>
+
+    <div class="motion-stage" role="img" aria-label="미니앱에서 WAY4P 허브를 거쳐 내 PC로 명령이 오가는 모습">
+      <svg viewBox="0 0 360 121" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="w4p-bg" cx="50%" cy="46%" r="72%">
+            <stop offset="0" stop-color="#13275a"/>
+            <stop offset=".55" stop-color="#0a142c"/>
+            <stop offset="1" stop-color="#070c18"/>
+          </radialGradient>
+          <pattern id="w4p-grid" width="22" height="22" patternUnits="userSpaceOnUse">
+            <path d="M22 0H0V22" fill="none" stroke="#94a3b8" stroke-opacity=".07" stroke-width="1"/>
+          </pattern>
+          <radialGradient id="w4p-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#6366f1" stop-opacity=".45"/>
+            <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="w4p-core" cx="35%" cy="30%" r="80%">
+            <stop offset="0" stop-color="#22326a"/>
+            <stop offset=".72" stop-color="#0a1226"/>
+          </radialGradient>
+        </defs>
+
+        <rect width="360" height="121" fill="url(#w4p-bg)"/>
+        <rect width="360" height="121" fill="url(#w4p-grid)"/>
+
+        <line class="m-wire-a" x1="64" y1="56.5" x2="144" y2="56.5" stroke="#38bdf8" stroke-opacity=".42" stroke-width="1.3"/>
+        <line class="m-wire-b" x1="64" y1="63.5" x2="144" y2="63.5" stroke="#34d399" stroke-opacity=".38" stroke-width="1.3"/>
+        <line class="m-wire-a" x1="216" y1="56.5" x2="294" y2="56.5" stroke="#38bdf8" stroke-opacity=".42" stroke-width="1.3"/>
+        <line class="m-wire-b" x1="216" y1="63.5" x2="294" y2="63.5" stroke="#34d399" stroke-opacity=".38" stroke-width="1.3"/>
+
+        <ellipse class="m-halo halo-cyan" cx="45" cy="60" rx="20" ry="29" fill="none" stroke="#22d3ee" stroke-width="1.4"/>
+        <ellipse class="m-halo halo-green" cx="45" cy="60" rx="20" ry="29" fill="none" stroke="#34d399" stroke-width="1.4"/>
+        <rect x="32" y="36" width="26" height="46" rx="6" fill="#0d1830" stroke="#94a3b8" stroke-opacity=".5" stroke-width="1.3"/>
+        <rect x="35" y="39" width="20" height="40" rx="3.5" fill="#0a1226"/>
+        <rect x="37.5" y="46" width="13" height="4.5" rx="2.2" fill="#38bdf8" fill-opacity=".7"/>
+        <rect x="39" y="53" width="13" height="4.5" rx="2.2" fill="#38bdf8" fill-opacity=".28"/>
+        <rect x="37.5" y="60" width="9" height="4.5" rx="2.2" fill="#34d399" fill-opacity=".5"/>
+        <circle cx="45" cy="74" r="1.6" fill="#34d399"/>
+        <text class="m-label" x="45" y="108" text-anchor="middle">미니앱</text>
+
+        <g class="m-ring r1">
+          <circle cx="180" cy="60" r="34" fill="none" stroke="#38bdf8" stroke-opacity=".34" stroke-width="1.1"/>
+          <circle class="m-dot" cx="180" cy="26" r="2.4" fill="#22d3ee" color="#22d3ee"/>
+        </g>
+        <g class="m-ring r2">
+          <circle cx="180" cy="60" r="26" fill="none" stroke="#34d399" stroke-opacity=".32" stroke-width="1.1"/>
+          <circle class="m-dot" cx="180" cy="86" r="2.2" fill="#34d399" color="#34d399"/>
+        </g>
+        <g class="m-ring r3">
+          <circle cx="180" cy="60" r="18.5" fill="none" stroke="#818cf8" stroke-opacity=".45" stroke-width="1.1"/>
+          <circle class="m-dot" cx="161.5" cy="60" r="2" fill="#a5b4fc" color="#a5b4fc"/>
+        </g>
+        <g class="m-core">
+          <circle cx="180" cy="60" r="24" fill="url(#w4p-glow)"/>
+          <circle cx="180" cy="60" r="14.5" fill="url(#w4p-core)" stroke="#6366f1" stroke-opacity=".65" stroke-width="1.1"/>
+          <path d="M182.4 51.5l-7.2 10.2h4.9l-1.3 8.3 7.2-10.2h-4.9z" fill="#8fe3f5"/>
+        </g>
+        <text class="m-label hub" x="180" y="108" text-anchor="middle">WAY4P</text>
+
+        <ellipse class="m-halo halo-pc" cx="316" cy="57" rx="28" ry="23" fill="none" stroke="#34d399" stroke-width="1.4"/>
+        <rect x="296" y="43" width="40" height="28" rx="4" fill="#0d1830" stroke="#94a3b8" stroke-opacity=".5" stroke-width="1.3"/>
+        <rect x="300" y="47" width="32" height="20" rx="2" fill="#0a1226"/>
+        <rect x="303" y="50.5" width="10" height="2.6" rx="1.3" fill="#38bdf8" fill-opacity=".55"/>
+        <rect x="303" y="55.5" width="17" height="2.6" rx="1.3" fill="#38bdf8" fill-opacity=".3"/>
+        <rect x="303" y="60.5" width="13" height="2.6" rx="1.3" fill="#38bdf8" fill-opacity=".3"/>
+        <circle cx="326" cy="60" r="1.8" fill="#34d399"/>
+        <path d="M311 71v5.5h10V71" fill="none" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1.5"/>
+        <line x1="304" y1="77.5" x2="328" y2="77.5" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1.5" stroke-linecap="round"/>
+        <text class="m-label" x="316" y="108" text-anchor="middle">내 PC</text>
+
+        <g class="m-pkt pa" color="#22d3ee"><circle cx="70" cy="56.5" r="2.8" fill="#22d3ee"/></g>
+        <g class="m-pkt pb" color="#22d3ee"><circle cx="220" cy="56.5" r="2.8" fill="#22d3ee"/></g>
+        <g class="m-pkt pc" color="#34d399"><circle cx="288" cy="63.5" r="2.8" fill="#34d399"/></g>
+        <g class="m-pkt pd" color="#34d399"><circle cx="138" cy="63.5" r="2.8" fill="#34d399"/></g>
+
+        <rect x="133" y="3" width="94" height="18" rx="9" fill="#38bdf8" fill-opacity=".1" stroke="#38bdf8" stroke-opacity=".36" stroke-width="1"/>
+        <circle cx="146" cy="12" r="2" fill="#22d3ee"/>
+        <text class="m-chip c1" x="187" y="15.2" text-anchor="middle">네이버</text>
+        <text class="m-chip c2" x="187" y="15.2" text-anchor="middle">KTX</text>
+        <text class="m-chip c3" x="187" y="15.2" text-anchor="middle">쇼핑몰</text>
+      </svg>
+    </div>
+
+    <div class="card">
+      <h2>기존 계정 연결</h2>
+
+      <label class="field-label" for="code">연결 코드 (8자리)</label>
+      <div class="code-row">
+        <input id="code" class="field" type="text" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="예: ABCD-EFGH" maxlength="12">
+        <button id="btn-qr-scan" class="btn fill qr-btn" type="button" aria-label="QR 코드 스캔">📷 QR 스캔</button>
+      </div>
+      <input id="qr-file-input" type="file" accept="image/*" capture="environment" hidden>
+
+      <button id="btn-link" class="btn primary block" type="button">기존 계정 연결</button>
+      <a id="lnk-signup" class="btn fill block ext-link" data-title="회원가입 · 요금 결제 페이지" href="https://way4p.duckdns.org/signup" target="_blank" rel="noopener">회원가입 · 요금 결제</a>
+      <a id="lnk-manual" class="btn text block ext-link" data-title="WAY4P 사용 매뉴얼" href="https://way4p.duckdns.org/manual" target="_blank" rel="noopener">사용 매뉴얼</a>
+
+      <div id="link-error" class="alert" hidden>
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-alert-circle"></use></svg>
+        <div class="alert-body">
+          <p class="alert-title" id="link-error-title">연결하지 못했어요</p>
+          <p class="alert-text" id="link-error-text"></p>
+          <p class="alert-detail" id="link-error-detail" hidden></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-app" class="screen" hidden>
+    <header class="topbar">
+      <div class="top-left">
+        <h1>WAY4P</h1>
+      </div>
+      <span id="conn-chip" class="status-chip"><span class="dot"></span><span id="conn-chip-text">연결됨</span></span>
+    </header>
+
+    <div id="reach-banner" class="alert warn" hidden>
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-alert-circle"></use></svg>
+      <div class="alert-body">
+        <p class="alert-title" id="reach-title"></p>
+        <p class="alert-text" id="reach-text"></p>
+        <p class="alert-detail" id="reach-detail" hidden></p>
+        <div class="alert-actions">
+          <button id="btn-retry" class="btn fill sm" type="button">다시 시도</button>
+          <button id="btn-goto-settings" class="btn fill sm" type="button" hidden>연결 탭 열기</button>
+          <button id="btn-relink" class="btn fill sm" type="button" hidden>다시 연결</button>
+        </div>
+      </div>
+    </div>
+
+    <main id="tab-devices" class="tabpanel">
+      <div class="section-head">
+        <div>
+          <div class="count-wrap">
+            <span class="count-big" id="dev-count">0</span>
+            <span class="count-unit">대 연결됨</span>
+          </div>
+          <p class="slot-summary" id="dev-online">온라인 0 · 전체 0</p>
+        </div>
+        <button id="btn-refresh" class="btn fill sm" type="button" aria-busy="false">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>새로고침
+        </button>
+      </div>
+      <p class="caption" id="last-sync">마지막 확인 —</p>
+
+      <div id="dev-trial-banner" class="trial-banner" hidden>
+        <div class="trial-top">
+          <span class="trial-title" id="dev-trial-title">오늘 무료 시간</span>
+          <span class="badge ok" id="dev-trial-badge">하루 30분 무료</span>
+        </div>
+        <div class="trial-time" id="dev-trial-time">30분</div>
+        <div class="trial-meter"><span id="dev-trial-meter" style="width:100%"></span></div>
+        <p class="trial-note" id="dev-trial-note"></p>
+        <a id="lnk-trial-billing-dev" class="btn fill block sm ext-link" data-title="WAY4P 웹 대시보드 · 결제·슬롯" href="https://way4p.duckdns.org/dashboard#billing" target="_blank" rel="noopener">결제 · 슬롯 관리</a>
+      </div>
+
+      <div id="device-list"></div>
+
+      <a id="lnk-dashboard-devices" class="caption-link ext-link" data-title="WAY4P 웹 대시보드 · 기기" href="https://way4p.duckdns.org/dashboard#devices" target="_blank" rel="noopener">기기 추가·제거는 웹 대시보드에서<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a>
+    </main>
+
+    <main id="tab-logs" class="tabpanel" hidden>
+      <section class="card" id="activity-card">
+        <div class="card-head">
+          <h2>로그</h2>
+          <button id="btn-refresh-logs" class="btn fill sm" type="button" aria-busy="false">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>새로고침
+          </button>
+        </div>
+        <p class="caption" id="logs-caption"></p>
+        <ol id="log-list" class="audit-list"></ol>
+      </section>
+    </main>
+
+    <main id="tab-connect" class="tabpanel" hidden>
+      <section class="card" id="connect-card">
+        <h2>현재 연결정보</h2>
+        <dl class="kv">
+          <div class="kv-row"><dt>이메일</dt><dd id="set-email">—</dd></div>
+          <div class="kv-row"><dt>서버</dt><dd id="set-server">—</dd></div>
+          <div class="kv-row"><dt>상태</dt><dd id="set-status">—</dd></div>
+          <div class="kv-row"><dt>연결 시각</dt><dd id="set-connected">—</dd></div>
+          <div class="kv-row"><dt>마지막 확인</dt><dd id="set-last-check">—</dd></div>
+        </dl>
+        <button id="btn-disconnect" class="row-btn danger" type="button">
+          연결 해제
+        </button>
+      </section>
+    </main>
+
+    <nav class="tabbar" id="tabbar" aria-label="화면 전환">
+      <button class="tab active" type="button" data-tab="devices">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-devices"></use></svg>연결기기
+      </button>
+      <button class="tab" type="button" data-tab="logs">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-list"></use></svg>로그
+      </button>
+      <button class="tab" type="button" data-tab="connect">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-link"></use></svg>연결
+      </button>
+    </nav>
+  </section>
+
+</div>
+
+<div id="qr-cam-wrap" class="qr-cam-wrap" hidden>
+  <div class="qr-cam-sheet" role="dialog" aria-modal="true" aria-labelledby="qr-cam-title">
+    <div class="qr-cam-head">
+      <strong id="qr-cam-title">QR 코드 스캔</strong>
+      <button id="qr-cam-close" class="btn fill sm" type="button">닫기</button>
+    </div>
+    <div id="qr-cam-stage" class="qr-cam-stage"><video id="qr-video" playsinline muted></video><div class="qr-cam-frame"></div></div>
+    <p id="qr-cam-msg" class="qr-cam-msg"></p>
+    <button id="qr-cam-fallback" class="btn fill block" type="button">📷 사진 촬영 · 앨범에서 QR 고르기</button>
+  </div>
+</div>
+
+<div id="sheet-wrap" class="sheet-wrap" hidden>
+  <div id="sheet-backdrop" class="sheet-backdrop"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <h3 id="sheet-title"></h3>
+    <p id="sheet-body"></p>
+    <div class="sheet-actions">
+      <button id="sheet-cancel" class="btn fill" type="button">취소</button>
+      <button id="sheet-ok" class="btn primary" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="jsQR.min.js"></script>
+<script>
+(function () {
+'use strict';
+var init = (window.initialData && typeof window.initialData === 'object') ? window.initialData : {};
+var DEFAULT_SERVER = (typeof init.defaultServerUrl === 'string' && init.defaultServerUrl)
+? init.defaultServerUrl.replace(/\/+$/, '')
+: 'https://way4p.duckdns.org';
+var TABS = ['devices', 'logs', 'connect'];
+var LINK_PATHS = {
+'lnk-signup': '/signup',
+'lnk-dashboard-devices': '/dashboard#devices',
+'lnk-trial-billing-dev': '/dashboard#billing'
+};
+var state = {
+view: 'loading',
+connected: false,
+tab: 'devices',
+serverUrl: DEFAULT_SERVER,
+data: null,
+busy: false
+};
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+});
+}
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function toDate(v) {
+if (!v) return null;
+if (typeof v === 'number') return new Date(v);
+var d = new Date(v);
+return isNaN(d.getTime()) ? null : d;
+}
+function fmtDateTime(v) {
+var d = toDate(v);
+if (!d) return '—';
+var now = new Date();
+var y = d.getFullYear() !== now.getFullYear() ? d.getFullYear() + '. ' : '';
+return y + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function fmtClock(v) {
+var d = v ? toDate(v) : new Date();
+if (!d) d = new Date();
+return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+}
+function fmtRel(v) {
+var d = toDate(v);
+if (!d) return '—';
+var s = Math.round((Date.now() - d.getTime()) / 1000);
+if (s < 60) return '방금 전';
+if (s < 3600) return Math.floor(s / 60) + '분 전';
+if (s < 86400) return Math.floor(s / 3600) + '시간 전';
+if (s < 86400 * 30) return Math.floor(s / 86400) + '일 전';
+return fmtDateTime(v);
+}
+function comma(n) {
+var s = String(Math.round(n));
+return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function won(n) {
+if (typeof n !== 'number' || !isFinite(n)) return null;
+return comma(n) + '원';
+}
+function toast(msg) {
+var t = $('toast');
+t.textContent = msg;
+t.classList.add('show');
+clearTimeout(t._timer);
+t._timer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+}
+var sheetCb = null;
+var sheetTimer = null;
+function askConfirm(opts, cb) {
+$('sheet-title').textContent = opts.title || '확인';
+$('sheet-body').textContent = opts.body || '';
+$('sheet-cancel').textContent = opts.cancelText || '취소';
+var ok = $('sheet-ok');
+ok.hidden = !!opts.info;
+ok.textContent = opts.okText || '확인';
+ok.className = 'btn ' + (opts.danger ? 'danger-solid' : 'primary');
+sheetCb = cb || null;
+clearTimeout(sheetTimer);
+$('sheet-wrap').hidden = false;
+requestAnimationFrame(function () {
+requestAnimationFrame(function () { $('sheet-wrap').classList.add('open'); });
+});
+}
+function closeSheet() {
+$('sheet-wrap').classList.remove('open');
+sheetCb = null;
+clearTimeout(sheetTimer);
+sheetTimer = setTimeout(function () { $('sheet-wrap').hidden = true; }, 170);
+}
+$('sheet-cancel').addEventListener('click', closeSheet);
+$('sheet-backdrop').addEventListener('click', closeSheet);
+$('sheet-ok').addEventListener('click', function () {
+var cb = sheetCb;
+closeSheet();
+if (cb) cb();
+});
+function api(path, opts) {
+opts = opts || {};
+var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 13000);
+var initObj = {
+method: opts.method || 'GET',
+headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
+};
+if (opts.body !== undefined) initObj.body = JSON.stringify(opts.body);
+if (ctrl) initObj.signal = ctrl.signal;
+return fetch(path, initObj).then(function (res) {
+return res.text().then(function (txt) {
+var json = null;
+try { json = txt ? JSON.parse(txt) : null; } catch (e) { json = null; }
+if (!json || typeof json !== 'object') {
+return {
+ok: false,
+code: 'bad_response',
+message: '서버 응답을 이해하지 못했어요. 잠시 후 다시 시도해 주세요.',
+detail: 'HTTP ' + res.status
+};
+}
+json._http = res.status;
+return json;
+});
+}).catch(function (e) {
+if (e && (e.name === 'AbortError' || /abort/i.test(String(e)))) {
+return {
+ok: false,
+code: 'timeout',
+message: 'WAY4P 서버에 응답이 없어요(시간 초과). 잠시 후 다시 시도해 주세요.'
+};
+}
+return {
+ok: false,
+code: 'network',
+message: '미니앱 서버에 닿지 못했어요. 잠시 후 다시 시도해 주세요.',
+detail: e && e.message ? String(e.message) : ''
+};
+}).then(function (r) {
+clearTimeout(timer);
+return r;
+});
+}
+function showView(v) {
+state.view = v;
+$('screen-loading').hidden = v !== 'loading';
+$('screen-connect').hidden = v !== 'connect';
+$('screen-app').hidden = v !== 'app';
+try { window.scrollTo(0, 0); } catch (e) {}
+}
+function updateServerLinks() {
+Object.keys(LINK_PATHS).forEach(function (id) {
+var a = $(id);
+if (a) a.href = DEFAULT_SERVER + LINK_PATHS[id];
+});
+}
+function showLinkError(msg, detail, title) {
+$('link-error').hidden = false;
+$('link-error-title').textContent = title || '연결하지 못했어요';
+$('link-error-text').textContent = msg || '';
+var d = $('link-error-detail');
+if (detail) { d.hidden = false; d.textContent = detail; } else { d.hidden = true; d.textContent = ''; }
+}
+function hideLinkError() {
+$('link-error').hidden = true;
+}
+function setLinkBusy(busy) {
+var b = $('btn-link');
+b.disabled = busy;
+b.textContent = busy ? '연결하는 중…' : '기존 계정 연결';
+}
+function setRefreshBusy(busy) {
+['btn-refresh', 'btn-refresh-logs'].forEach(function (id) {
+var b = $(id);
+if (!b) return;
+b.disabled = busy;
+b.classList.toggle('busy', !!busy);
+b.setAttribute('aria-busy', busy ? 'true' : 'false');
+});
+if (busy) {
+if (state.tab === 'devices') $('last-sync').textContent = '최신 현황 확인 중…';
+if (state.tab === 'logs') $('logs-caption').textContent = '최신 로그 확인 중…';
+}
+}
+function enterConnect() {
+state.connected = false;
+state.data = null;
+state.busy = false;
+state.tab = 'devices';
+qrClose();
+hideLinkError();
+setLinkBusy(false);
+$('code').value = '';
+updateServerLinks();
+showView('connect');
+}
+function boot() {
+updateServerLinks();
+showView('loading');
+api('api/state').then(function (res) {
+if (res && res.connected) {
+state.connected = true;
+state.serverUrl = res.serverUrl || state.serverUrl;
+state.data = res;
+showView('app');
+renderApp();
+setTab('devices', true);
+} else {
+state.connected = false;
+showView('connect');
+if (res && res.ok === false && res.message) {
+showLinkError(res.message, res.detail, '연결 상태를 확인하지 못했어요');
+}
+}
+});
+}
+function doLink() {
+if (state.busy) return;
+hideLinkError();
+var code = $('code').value.trim();
+var serverUrl = DEFAULT_SERVER;
+if (!code) {
+showLinkError('연결 코드를 입력해 주세요.', '웹 대시보드에서 1회용 코드를 발급받으세요.');
+$('code').focus();
+return;
+}
+state.busy = true;
+setLinkBusy(true);
+api('api/link', { method: 'POST', body: { code: code, serverUrl: serverUrl } }).then(function (res) {
+state.busy = false;
+setLinkBusy(false);
+if (res && res.ok) {
+state.connected = true;
+state.serverUrl = res.serverUrl || DEFAULT_SERVER;
+state.data = res;
+$('code').value = '';
+qrClose();
+showView('app');
+renderApp();
+setTab('devices', true);
+if (res.reachable && !res.authError) toast('계정을 연결했어요');
+else toast('연결됐지만 서버에 닿지 못했어요 — 안내를 확인해 주세요');
+} else {
+var msg = (res && res.message) || '연결하지 못했어요. 잠시 후 다시 시도해 주세요.';
+var detail = res && res.detail ? res.detail : '';
+var title = '연결하지 못했어요';
+if (res && res.code === 'invalid_code') title = '연결 코드를 확인해 주세요';
+if (res && (res.code === 'unreachable' || res.code === 'timeout')) title = 'WAY4P 서버에 닿지 못했어요';
+showLinkError(msg, detail, title);
+}
+});
+}
+var QR_SCAN_ERR = 'QR 코드를 읽지 못했어요. 다시 시도하거나 코드를 직접 입력해 주세요.';
+var qrScan = { stream: null, raf: 0, active: false, detector: null };
+function extractLinkCode(raw) {
+var s = String(raw == null ? '' : raw).trim();
+if (!s) return null;
+var m = s.match(/^way4p-link:\s*(.+)$/i);
+if (m) {
+s = m[1];
+} else {
+var q = s.match(/[?&]code=([^&#\s]+)/i);
+if (q) {
+try { s = decodeURIComponent(q[1]); } catch (e) { s = q[1]; }
+} else if (/^[a-z][a-z0-9+.-]*:/i.test(s) || /[\/.]/.test(s)) {
+return null;
+}
+}
+if (!/^[A-Za-z0-9\s-]+$/.test(s)) return null;
+var code = s.toUpperCase().replace(/[^A-Z0-9]/g, '');
+if (code.length < 6 || code.length > 12) return null;
+return code.length === 8 ? code.slice(0, 4) + '-' + code.slice(4) : code;
+}
+function qrSetMsg(msg) {
+var el = $('qr-cam-msg');
+if (el) el.textContent = msg || '';
+}
+function qrStopCamera() {
+if (qrScan.raf) {
+try { cancelAnimationFrame(qrScan.raf); } catch (e) {}
+qrScan.raf = 0;
+}
+if (qrScan.stream) {
+try {
+qrScan.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+} catch (e) {}
+qrScan.stream = null;
+}
+var v = $('qr-video');
+try { if (v && v.srcObject) v.srcObject = null; } catch (e) {}
+qrScan.detector = null;
+qrScan.active = false;
+}
+function qrClose() {
+qrStopCamera();
+var wrap = $('qr-cam-wrap');
+if (wrap) wrap.hidden = true;
+qrSetMsg('');
+}
+function qrOpenFilePicker() {
+var inp = $('qr-file-input');
+if (!inp) return;
+try { inp.value = ''; } catch (e) {}
+if (typeof inp.click === 'function') inp.click();
+}
+function qrDecodeImageData(imgData, w, h) {
+if (typeof window.jsQR === 'function') {
+try {
+var res = window.jsQR(imgData, w, h, { inversionAttempts: 'attemptBoth' });
+if (res && res.data) return res.data;
+} catch (e) {}
+}
+return null;
+}
+function qrHandlePayload(payload) {
+var code = extractLinkCode(payload);
+if (!code) {
+toast('WAY4P 연결 QR 코드가 아니에요');
+return false;
+}
+qrClose();
+$('code').value = code;
+hideLinkError();
+toast('QR에서 연결 코드를 읽었어요: ' + code);
+doLink();
+return true;
+}
+function qrScanFrame() {
+if (!qrScan.active) return;
+var v = $('qr-video');
+var w = (v && v.videoWidth) ? v.videoWidth : 0;
+var h = (v && v.videoHeight) ? v.videoHeight : 0;
+if (w && h) {
+if (qrScan.detector) {
+qrScan.detector.detect(v).then(function (codes) {
+if (!qrScan.active) return;
+if (codes && codes.length && codes[0].rawValue && qrHandlePayload(codes[0].rawValue)) return;
+try { qrScan.raf = requestAnimationFrame(qrScanFrame); } catch (e) {}
+}).catch(function () {
+qrScan.detector = null;
+try { qrScan.raf = requestAnimationFrame(qrScanFrame); } catch (e) {}
+});
+return;
+}
+if (typeof window.jsQR === 'function' && typeof document.createElement === 'function') {
+try {
+var canvas = document.createElement('canvas');
+var scale = Math.min(1, 640 / Math.max(w, h));
+canvas.width = Math.max(1, Math.round(w * scale));
+canvas.height = Math.max(1, Math.round(h * scale));
+var c2d = canvas.getContext('2d', { willReadFrequently: true });
+if (c2d) {
+c2d.drawImage(v, 0, 0, canvas.width, canvas.height);
+var img = c2d.getImageData(0, 0, canvas.width, canvas.height);
+var text = qrDecodeImageData(img.data, img.width, img.height);
+if (text && qrHandlePayload(text)) return;
+}
+} catch (e) {}
+}
+}
+try { qrScan.raf = requestAnimationFrame(qrScanFrame); } catch (e) {}
+}
+function qrStartCamera() {
+var md = (typeof navigator !== 'undefined' && navigator) ? navigator.mediaDevices : null;
+if (!md || typeof md.getUserMedia !== 'function') {
+return Promise.reject(new Error('unsupported'));
+}
+var video = $('qr-video');
+return md.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' } } }).then(function (stream) {
+qrScan.stream = stream;
+qrScan.active = true;
+$('qr-cam-stage').hidden = false;
+$('qr-cam-fallback').textContent = '📷 사진 촬영 · 앨범에서 QR 고르기';
+qrSetMsg('QR 코드를 사각형 안에 맞춰 주세요.');
+try {
+video.srcObject = stream;
+video.setAttribute('playsinline', '');
+} catch (e) {}
+try {
+var p = video.play();
+if (p && typeof p.catch === 'function') p.catch(function () {});
+} catch (e) {}
+if (typeof window.BarcodeDetector === 'function') {
+try { qrScan.detector = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { qrScan.detector = null; }
+}
+try { qrScan.raf = requestAnimationFrame(qrScanFrame); } catch (e) {}
+return true;
+});
+}
+function qrOpenScanner() {
+if (state.busy) return;
+hideLinkError();
+var canLive = (typeof navigator !== 'undefined' && navigator && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function');
+if (!canLive) {
+qrOpenFilePicker();
+return;
+}
+$('qr-cam-wrap').hidden = false;
+$('qr-cam-stage').hidden = false;
+$('qr-cam-fallback').textContent = '📷 사진 촬영 · 앨범에서 QR 고르기';
+qrSetMsg('카메라를 여는 중…');
+qrStartCamera().catch(function () {
+qrStopCamera();
+$('qr-cam-stage').hidden = true;
+qrSetMsg('카메라 권한이 없거나 열 수 없어요. 아래에서 QR 사진을 골라 주세요.');
+});
+}
+function qrDecodeFile(file) {
+if (!file) return;
+var urlApi = window.URL || window.webkitURL;
+if (!urlApi || typeof urlApi.createObjectURL !== 'function' || typeof Image === 'undefined' || typeof document.createElement !== 'function') {
+toast(QR_SCAN_ERR);
+return;
+}
+var url = null;
+try { url = urlApi.createObjectURL(file); } catch (e) { toast(QR_SCAN_ERR); return; }
+var revoke = function () { try { urlApi.revokeObjectURL(url); } catch (e) {} };
+var img = new Image();
+img.onload = function () {
+try {
+var nw = img.naturalWidth || img.width || 1;
+var nh = img.naturalHeight || img.height || 1;
+var scale = Math.min(1, 1400 / Math.max(nw, nh));
+var w = Math.max(1, Math.round(nw * scale));
+var h = Math.max(1, Math.round(nh * scale));
+var canvas = document.createElement('canvas');
+canvas.width = w;
+canvas.height = h;
+var ctx2d = canvas.getContext('2d', { willReadFrequently: true });
+ctx2d.drawImage(img, 0, 0, w, h);
+var imgData = ctx2d.getImageData(0, 0, w, h);
+var text = qrDecodeImageData(imgData.data, w, h);
+if (text) {
+revoke();
+qrHandlePayload(text);
+return;
+}
+if (typeof window.BarcodeDetector === 'function') {
+var det = null;
+try { det = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { det = null; }
+if (det) {
+det.detect(canvas).then(function (codes) {
+revoke();
+if (codes && codes.length && codes[0].rawValue) qrHandlePayload(codes[0].rawValue);
+else toast(QR_SCAN_ERR);
+}).catch(function () { revoke(); toast(QR_SCAN_ERR); });
+return;
+}
+}
+revoke();
+toast(QR_SCAN_ERR);
+} catch (e) {
+revoke();
+toast(QR_SCAN_ERR);
+}
+};
+img.onerror = function () { revoke(); toast(QR_SCAN_ERR); };
+img.src = url;
+}
+function refresh(silent) {
+if (state.busy) return;
+state.busy = true;
+setRefreshBusy(true);
+api('api/state').then(function (res) {
+state.busy = false;
+setRefreshBusy(false);
+if (res && res.connected) {
+state.data = res;
+renderAll();
+if (!silent) {
+if (res.authError) toast('연결된 키가 만료됐어요 — 안내를 확인해 주세요');
+else if (!res.reachable) toast('WAY4P 서버에 닿지 못했어요 — 안내를 확인해 주세요');
+else toast('최신 정보로 업데이트했어요');
+}
+} else if (res && res.connected === false) {
+enterConnect();
+toast('연결이 해제된 상태예요');
+} else {
+var msg = (res && res.message) || '정보를 가져오지 못했어요';
+if (!state.data) state.data = { connected: true };
+state.data.reachable = false;
+state.data.stale = true;
+state.data.error = { code: (res && res.code) || 'upstream_error', message: msg, detail: (res && res.detail) || '' };
+renderApp();
+renderTab();
+if (!silent) toast(msg);
+}
+});
+}
+function applyAuthError(res) {
+if (!state.data) state.data = { connected: true };
+state.data.authError = true;
+state.data.reachable = true;
+state.data.error = { code: 'unauthorized', message: (res && res.message) || '연결된 API 키가 더 이상 유효하지 않아요.' };
+renderApp();
+renderTab();
+toast('연결된 키가 만료됐어요 — 다시 연결해 주세요');
+}
+function relinkByDisconnect(successMsg) {
+if (state.busy) return;
+state.busy = true;
+api('api/disconnect', { method: 'POST', body: {} }).then(function (res) {
+state.busy = false;
+if (res && res.ok) {
+enterConnect();
+toast(res.keyRevoked === false ? '연결은 해제했지만 서버의 기존 키 폐기는 확인하지 못했어요. 새 코드로 다시 연결해 주세요.' : (successMsg || '기존 연결을 해제했어요. 새 연결 코드를 입력해 주세요.'));
+} else {
+toast((res && res.message) || '연결을 해제하지 못했어요');
+}
+});
+}
+function confirmDisconnect() {
+askConfirm({
+title: '계정 연결을 해제할까요?',
+body: '이 미니앱의 연결을 지우고 API 키를 폐기합니다.',
+okText: '연결 해제',
+danger: true
+}, function () {
+if (state.busy) return;
+state.busy = true;
+api('api/disconnect', { method: 'POST', body: {} }).then(function (res) {
+state.busy = false;
+if (res && res.ok) {
+enterConnect();
+if (res.keyRevoked === false) toast('연결을 해제했어요. 서버의 API 키 폐기는 확인하지 못했어요');
+else toast('연결을 해제하고 API 키를 폐기했어요');
+} else {
+toast((res && res.message) || '연결을 해제하지 못했어요');
+}
+});
+});
+}
+function renderAll() {
+renderApp();
+renderTab();
+}
+function renderApp() {
+var d = state.data || {};
+renderTrial(d);
+var chip = $('conn-chip');
+var chipText = $('conn-chip-text');
+if (d.authError) {
+chip.className = 'status-chip bad';
+chipText.textContent = '키 만료';
+} else if (d.reachable) {
+chip.className = 'status-chip ok';
+chipText.textContent = '연결됨';
+} else {
+chip.className = 'status-chip warn';
+chipText.textContent = '연결 확인 필요';
+}
+var banner = $('reach-banner');
+if (!d || (d.reachable && !d.authError && !d.error)) {
+banner.hidden = true;
+} else {
+banner.hidden = false;
+var err = d.error || {};
+if (d.authError) {
+banner.className = 'alert';
+$('reach-title').textContent = '연결된 API 키가 만료됐어요';
+$('reach-text').textContent = err.message || '연결된 API 키가 더 이상 유효하지 않아요. 새 연결 코드로 다시 연결해 주세요.';
+$('reach-detail').hidden = true;
+$('btn-retry').hidden = true;
+$('btn-goto-settings').hidden = false;
+$('btn-relink').hidden = false;
+} else {
+banner.className = 'alert warn';
+$('reach-title').textContent = (err.code === 'timeout')
+? 'WAY4P 서버가 응답하지 않아요'
+: 'WAY4P 서버에 닿지 못했어요';
+var text = err.message || 'WAY4P 서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.';
+if (d.stale) {
+text += d.syncedAt ? (' 마지막으로 받아 둔 정보(' + fmtDateTime(d.syncedAt) + ')를 보여드려요.') : ' 마지막으로 받아 둔 정보가 없어요.';
+}
+$('reach-text').textContent = text;
+if (err.detail) { $('reach-detail').hidden = false; $('reach-detail').textContent = '상세: ' + err.detail; }
+else { $('reach-detail').hidden = true; }
+$('btn-retry').hidden = false;
+$('btn-goto-settings').hidden = true;
+$('btn-relink').hidden = true;
+}
+}
+$('btn-relink').hidden = !(d && d.authError);
+$('btn-goto-settings').hidden = !(d && d.authError);
+$('btn-retry').hidden = !(d && !d.authError && (!d.reachable || d.error));
+}
+function setTab(tab, noScroll) {
+if (TABS.indexOf(tab) < 0) tab = 'devices';
+state.tab = tab;
+TABS.forEach(function (t) {
+$('tab-' + t).hidden = t !== tab;
+});
+Array.prototype.forEach.call(document.querySelectorAll('#tabbar .tab'), function (b) {
+b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+});
+renderTab();
+if (!noScroll) { try { window.scrollTo(0, 0); } catch (e) {} }
+if (tab === 'devices' && !noScroll && state.view === 'app' && state.connected && !state.busy) {
+refresh(true);
+}
+}
+function renderTab() {
+if (state.tab === 'devices') renderDevices();
+else if (state.tab === 'logs') renderLogs();
+else renderConnection();
+}
+function trialOf(d) {
+var plan = (d && d.plan && typeof d.plan === 'object') ? d.plan : null;
+var t = (plan && plan.trial && typeof plan.trial === 'object') ? plan.trial : null;
+if (!t || t.enabled === false || !t.isTrial) return null;
+return t;
+}
+function trialExpired(t) {
+return !!t.expired || Math.max(0, Number(t.remainingSeconds) || 0) <= 0;
+}
+function renderTrial(d) {
+var t = trialOf(d);
+var devBanner = $('dev-trial-banner');
+if (!t) {
+devBanner.hidden = true;
+return;
+}
+var total = Number(t.totalSeconds) || 1800;
+var sec = Math.max(0, Number(t.remainingSeconds) || 0);
+var expired = trialExpired(t);
+var pct = total > 0 ? Math.max(0, Math.min(100, Math.round((sec / total) * 100))) : 0;
+var mins = sec > 0 ? Math.ceil(sec / 60) : 0;
+var clock = mins + '분';
+devBanner.hidden = false;
+devBanner.className = 'trial-banner' + (expired ? ' expired' : '');
+$('dev-trial-title').textContent = expired ? '오늘 무료 30분 소진 · 내일 00:00 초기화 또는 결제' : '오늘 무료 시간';
+$('dev-trial-badge').textContent = expired ? '소진' : '하루 30분 무료';
+$('dev-trial-badge').className = 'badge ' + (expired ? 'amber' : 'ok');
+$('dev-trial-time').textContent = expired ? '0분' : clock + ' 남음';
+$('dev-trial-meter').setAttribute('style', 'width:' + (expired ? 0 : pct) + '%');
+$('dev-trial-note').textContent = expired ? '오늘 무료 30분 소진' : '하루 30분 · 매일 00:00 초기화';
+}
+function devConnState(dev) {
+var cs = dev && dev.connectionState;
+if (cs === 'ready' || cs === 'login_required' || cs === 'offline') return cs;
+if (!dev || !dev.online) return 'offline';
+if (dev.guiReady === false || dev.sessionState === 'login_required') return 'login_required';
+return 'ready';
+}
+function renderDevices() {
+var d = state.data || {};
+var devices = Array.isArray(d.devices) ? d.devices : [];
+var onlineCount = devices.filter(function (x) { return x.online; }).length;
+var slots = (d.plan && typeof d.plan.slots === 'number') ? d.plan.slots : null;
+var trial = trialOf(d);
+var effSlots = trial ? (Number(trial.effectiveSlots) || 0) : slots;
+var trialTag = trial ? (trialExpired(trial) ? ' (오늘 소진)' : ' (오늘 무료)') : '';
+$('dev-count').textContent = String(devices.length);
+$('dev-online').textContent = '온라인 ' + onlineCount + ' · 전체 ' + devices.length + (effSlots != null ? ' / ' + effSlots + '대' + trialTag : '대');
+$('last-sync').textContent = d.syncedAt
+? '마지막 확인 ' + fmtDateTime(d.syncedAt) + (d.stale ? ' (이전에 받아 둔 정보)' : '')
+: '아직 확인한 적 없어요';
+var list = $('device-list');
+if (!devices.length) {
+list.innerHTML = '<div class="empty"><p>연결된 기기가 아직 없어요.</p></div>';
+} else {
+list.innerHTML = devices.map(function (dev) {
+var conn = devConnState(dev);
+var last = dev.lastSeen
+? '마지막 신호 ' + esc(fmtRel(dev.lastSeen)) + ' (' + esc(fmtDateTime(dev.lastSeen)) + ')'
+: '마지막 신호 기록 없음';
+var meta = (dev.os ? esc(dev.os) : 'OS 정보 없음') + ' · ' + last;
+var stCls = conn === 'ready' ? 'status on' : (conn === 'login_required' ? 'status warn' : 'status off');
+var stText = conn === 'ready' ? '제어 가능' : (conn === 'login_required' ? 'PC 켜짐 · 로그인 필요' : '오프라인');
+var stTitle = stText;
+var hint = conn === 'login_required' ? '<p class="dev-hint">Windows 로그인 필요</p>' : '';
+return '<article class="card device-card" data-connection-state="' + esc(conn) + '">' +
+'<div class="dev-main">' +
+'<div class="dev-head">' +
+'<h3 class="dev-name">' + esc(dev.label || '내 PC') + '</h3>' +
+'<span class="' + stCls + '" title="' + esc(stTitle) + '"><span class="dot"></span>' + stText + '</span>' +
+'</div>' +
+hint +
+'<p class="dev-meta">' + meta + '</p>' +
+'</div>' +
+'</article>';
+}).join('');
+}
+}
+function renderConnection() {
+var d = state.data || {};
+$('set-email').textContent = d.email || '—';
+$('set-server').textContent = d.serverUrl || state.serverUrl || '—';
+var st;
+if (d.authError) st = '키 만료';
+else if (d.error || d.reachable === false) st = '서버 확인 필요';
+else if (d.reachable) st = '연결됨';
+else st = '—';
+$('set-status').textContent = st;
+$('set-connected').textContent = d.connectedAt ? fmtDateTime(d.connectedAt) : '—';
+$('set-last-check').textContent = d.syncedAt
+? fmtDateTime(d.syncedAt) + (d.stale ? ' (이전에 받아 둔 정보)' : '')
+: '—';
+}
+var EVENT_LABEL = {
+'device.enrolled': '기기 등록',
+'device.revoked': '기기 연결 해제',
+'device.purged': '기기 삭제',
+'device.enroll_token_created': '설치 토큰 발급',
+'device.enroll_token_revoked': '설치 토큰 폐기',
+'device.launcher_downloaded': '설치 파일 다운로드',
+'apikey.created': 'API 키 발급',
+'apikey.revoked': 'API 키 폐기',
+'link.code_created': '연결 코드 발급',
+'link.exchanged': '피클 미니앱 연결',
+'auth.signup': '회원가입',
+'auth.login': '로그인',
+'billing.checkout': '슬롯 결제',
+'billing.slot_added': '슬롯 추가',
+'billing.plan_changed': '요금제 변경',
+'billing.payment': '결제',
+'billing.renewal': '정기 결제',
+'billing.refunded': '환불',
+'billing.canceled': '결제 취소',
+'billing.cancelled': '결제 취소',
+'trial.expired': '오늘 무료 시간 소진',
+'trial.daily_reset': '하루 30분 무료 초기화',
+'screen': '화면 캡처', 'screenshot': '화면 캡처', 'input': '입력 제어',
+'mouse': '마우스 제어', 'keyboard': '키보드 입력', 'control': '원격 제어'
+};
+var CONTROL_LABEL = { screen: '화면 캡처', screenshot: '화면 캡처', input: '입력 제어', mouse: '마우스 제어', keyboard: '키보드 입력', control: '원격 제어' };
+function actionLabel(raw) {
+var s = String(raw || '').trim();
+var low = s.toLowerCase();
+if (!s) return '원격 제어';
+if (EVENT_LABEL[low]) return EVENT_LABEL[low];
+var parts = low.split('.');
+if (parts[0] === 'control' && parts.length >= 2) {
+return CONTROL_LABEL[parts[1]] || parts[1] || '원격 제어';
+}
+return s;
+}
+function stateInfo(a) {
+var act = String(a.action || '').trim().toLowerCase();
+var dot = act.lastIndexOf('.');
+var last = dot >= 0 ? act.slice(dot + 1) : '';
+if (last === 'requested') return { cls: 'wait', label: '요청' };
+if (last === 'completed' || last === 'done') return { cls: 'ok', label: '완료' };
+if (last === 'failed' || last === 'error' || last === 'timeout') return { cls: 'bad', label: '실패' };
+if (last === 'cancelled' || last === 'canceled') return { cls: 'neutral', label: '취소' };
+var raw = (String(a.state || '') + ' ' + String(a.detail || '')).toLowerCase();
+if (/(fail|error|denied|offline|reject|blocked|expired)/.test(raw)) return { cls: 'bad', label: '실패' };
+if (/(pending|queue|processing|running|wait)/.test(raw)) return { cls: 'wait', label: '대기' };
+if (/(ok|success|done|complete|allow)/.test(raw)) return { cls: 'ok', label: '완료' };
+if (a.state) {
+var st = String(a.state);
+if (/^(success|ok|done|completed?)$/i.test(st)) return { cls: 'ok', label: '완료' };
+if (/^(fail(ed)?|error|denied)$/i.test(st)) return { cls: 'bad', label: '실패' };
+return { cls: 'neutral', label: st };
+}
+if (/^(created|enrolled|exchanged|revoked|signup|login|downloaded|checked_out|checkout|payment|slot_added|refunded)$/.test(last)) return { cls: 'ok', label: '완료' };
+return { cls: 'neutral', label: '기록' };
+}
+function auditRowHtml(a) {
+var si = stateInfo(a);
+var dev = a.deviceLabel || a.deviceId || '';
+var detail = String(a.detail || '').trim();
+var showDetail = detail && !/^(success|ok|done|completed?|failed?|error|pending|queued?)$/i.test(detail);
+var meta = [];
+if (dev) meta.push('<span>' + esc(dev) + '</span>');
+meta.push('<span>' + esc(fmtDateTime(a.at)) + '</span>');
+return '<li class="audit-row">' +
+'<div class="audit-top">' +
+'<span class="audit-action">' + esc(actionLabel(a.action)) + '</span>' +
+'<span class="log-state ' + si.cls + '">' + esc(si.label) + '</span>' +
+'</div>' +
+'<div class="audit-meta">' + meta.join('') + '</div>' +
+(showDetail ? '<p class="audit-detail">' + esc(detail) + '</p>' : '') +
+'</li>';
+}
+function renderLogs() {
+var d = state.data || {};
+var logs = Array.isArray(d.audit) ? d.audit : [];
+var capParts = [];
+if (logs.length) capParts.push('총 ' + logs.length + '건');
+if (d.syncedAt) capParts.push('마지막 확인 ' + fmtDateTime(d.syncedAt) + (d.stale ? ' (이전에 받아 둔 정보)' : ''));
+$('logs-caption').textContent = capParts.join(' · ');
+var list = $('log-list');
+if (!logs.length) {
+list.innerHTML = '<li class="empty"><p>최근 활동 기록이 없어요.</p></li>';
+return;
+}
+list.innerHTML = logs.slice(0, 80).map(auditRowHtml).join('');
+}
+$('btn-link').addEventListener('click', doLink);
+$('btn-qr-scan').addEventListener('click', qrOpenScanner);
+$('qr-cam-close').addEventListener('click', function () { qrClose(); });
+$('qr-cam-fallback').addEventListener('click', qrOpenFilePicker);
+$('qr-file-input').addEventListener('change', function (e) {
+var files = (e && e.target && e.target.files) ? e.target.files : (this.files || []);
+if (files && files.length) qrDecodeFile(files[0]);
+});
+$('code').addEventListener('keydown', function (e) {
+if (e.key === 'Enter') { e.preventDefault(); doLink(); }
+});
+$('btn-refresh').addEventListener('click', function () { refresh(false); });
+$('btn-refresh-logs').addEventListener('click', function () { refresh(false); });
+$('btn-retry').addEventListener('click', function () { refresh(false); });
+$('btn-goto-settings').addEventListener('click', function () { setTab('connect'); });
+$('btn-relink').addEventListener('click', function () {
+askConfirm({
+title: '연결을 해제하고 다시 연결할까요?',
+body: '저장된 연결을 지우고 새 연결 코드를 입력합니다.',
+okText: '다시 연결',
+danger: true
+}, function () {
+relinkByDisconnect('연결을 해제했어요. 새 코드로 연결해 주세요.');
+});
+});
+$('btn-disconnect').addEventListener('click', confirmDisconnect);
+Array.prototype.forEach.call(document.querySelectorAll('#tabbar .tab'), function (b) {
+b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
+});
+document.addEventListener('click', function (e) {
+var a = e.target && e.target.closest ? e.target.closest('a.ext-link') : null;
+if (!a) return;
+var href = String(a.getAttribute('href') || a.href || '');
+if (!/^https:\/\//i.test(href)) {
+e.preventDefault();
+var title = a.getAttribute('data-title') || '웹 페이지 주소';
+askConfirm({
+title: title,
+body: '지금 서버 주소는 http 주소라 탭으로 바로 열리지 않아요.\n아래 주소를 길게 눌러 복사한 뒤 브라우저에 붙여 열어 주세요.\n\n' + href,
+cancelText: '닫기',
+info: true
+});
+}
+});
+document.addEventListener('visibilitychange', function () {
+if (document.hidden) { if (qrScan.active) qrClose(); return; }
+if (state.view === 'app' && state.connected && !state.busy) {
+refresh(true);
+}
+});
+boot();
+})();
+
+</script>
+</body>
+</html>
